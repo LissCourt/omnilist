@@ -6,50 +6,111 @@
                     <span id="auth-error-text" class="leading-relaxed">Error de autenticación</span>
                 </div>
                 <button type="button" onclick="window.hideAuthError()" class="text-red-300 hover:text-white shrink-0" title="Cerrar aviso">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <!-- Botón Google -->
-<!-- ... existing code ... -->
-            <!-- Formulario Usuario / Correo / Llave -->
+            <!-- Botón Google (Disponible para cualquier usuario) -->
+            <button onclick="window.loginWithGoogle()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-semibold text-sm transition-all shadow-lg mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                Continuar con Google
+            </button>
+
+            <div class="relative flex py-2 items-center mb-4">
+                <div class="flex-grow border-t border-zinc-800"></div>
+                <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase tracking-wider">o con usuario / correo</span>
+                <div class="flex-grow border-t border-zinc-800"></div>
+            </div>
+
+            <!-- Formulario Usuario / Correo / Llave y Registro -->
             <form id="auth-form" onsubmit="window.handleEmailAuth(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Usuario, correo o llave de acceso</label>
-                    <input type="text" id="auth-email" required placeholder="Ej. LissCourt o ing.isbeliscom@gmail.com" class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500 transition-colors">
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Usuario, correo electrónico o llave</label>
+                    <input type="text" id="auth-email" required placeholder="Ej. usuario@correo.com o LissCourt" class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500 transition-colors">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1.5">Contraseña</label>
                     <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500 transition-colors">
                 </div>
                 <button type="submit" id="auth-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition-all shadow-lg shadow-brand-600/20">
-                    Desbloquear Catálogo
+                    Iniciar Sesión
                 </button>
             </form>
 
-            <p class="mt-5 text-[11px] text-center text-zinc-500">
-                Este espacio es de uso personal. Puedes ingresar con Google, tu correo o tu nombre de usuario configurado.
+            <div class="mt-4 text-center">
+                <button type="button" onclick="window.toggleAuthMode()" id="auth-toggle-btn" class="text-xs text-brand-400 hover:text-brand-300 font-medium transition-colors">
+                    ¿No tienes cuenta? Regístrate aquí
+                </button>
+            </div>
+
+            <p class="mt-4 text-[11px] text-center text-zinc-500">
+                Cada cuenta mantiene su propio catálogo privado en la nube.
             </p>
         </div>
     </div>
 <!-- ... existing code ... -->
                             <div class="px-3 py-2 border-b border-zinc-800/80 mb-1.5">
-                                <div class="flex items-center gap-1.5 text-[11px] font-semibold text-amber-400">
+                                <div id="admin-role-badge" class="hidden flex items-center gap-1.5 text-[11px] font-semibold text-amber-400">
                                     <i data-lucide="crown" class="w-3.5 h-3.5"></i>
                                     <span id="admin-username-display">Administradora</span>
                                 </div>
-                                <p id="user-email-label" class="text-xs text-zinc-300 truncate mt-0.5">ing.isbeliscom@gmail.com</p>
+                                <div id="user-role-badge" class="flex items-center gap-1.5 text-[11px] font-semibold text-brand-400">
+                                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                                    <span>Mi Cuenta</span>
+                                </div>
+                                <p id="user-email-label" class="text-xs text-zinc-300 truncate mt-0.5">ing.isbeliscorrea@gmail.com</p>
                             </div>
 
-                            <!-- Configuración de Alias / Usuario y Llave de Acceso -->
-                            <div class="px-2 py-1.5 border-b border-zinc-800/80 mb-1">
-                                <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-1 mb-1">Identidad y Llave</p>
-                                <button onclick="window.openIdentityModal(); window.toggleAdminMenu();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800 text-xs text-zinc-200 transition-colors text-left">
-                                    <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+                            <!-- Sección Exclusiva de Administradora (Identidad y Llave) -->
+                            <div id="admin-only-controls" class="hidden">
+                                <div class="px-2 py-1.5 border-b border-zinc-800/80 mb-1">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-1 mb-1">Identidad y Llave</p>
+                                    <button onclick="window.openIdentityModal(); window.toggleAdminMenu();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800 text-xs text-zinc-200 transition-colors text-left">
+                                        <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+                                        <div>
+                                            <div class="font-medium">Usuario y llave de acceso</div>
+                                            <div class="text-[10px] text-zinc-500">Configura tu alias y llave maestra</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Respaldo Local de Historias (Disponible para todos los usuarios) -->
+                            <div class="px-2 py-1">
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-1 mb-1">Mis Historias (JSON)</p>
+                                <button onclick="window.exportDataJSON(); window.toggleAdminMenu();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800 text-xs text-zinc-200 transition-colors text-left">
+                                    <i data-lucide="download" class="w-4 h-4 text-brand-400"></i>
                                     <div>
-                                        <div class="font-medium">Usuario y llave de acceso</div>
-                                        <div class="text-[10px] text-zinc-500">Configura tu alias y cuentas permitidas</div>
+                                        <div class="font-medium">Exportar mis historias</div>
+                                        <div class="text-[10px] text-zinc-500">Descargar respaldo local en .json</div>
                                     </div>
+                                </button>
+                                <label class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800 text-xs text-zinc-200 transition-colors cursor-pointer">
+                                    <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
+                                    <div>
+                                        <div class="font-medium">Importar historias</div>
+                                        <div class="text-[10px] text-zinc-500">Cargar historias desde .json</div>
+                                    </div>
+                                    <input type="file" accept=".json" onchange="window.importDataJSON(event); window.toggleAdminMenu();" class="hidden">
+                                </label>
+                            </div>
+
+                            <div class="border-t border-zinc-800/80 mt-1 pt-1 px-2">
+                                <button onclick="window.handleLogout(); window.toggleAdminMenu();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-red-500/10 text-xs text-red-400 font-medium transition-colors text-left">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span>Cerrar sesión</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
                                 </button>
                             </div>
 
@@ -107,7 +168,7 @@
 
                 <div>
                     <label class="block text-xs font-medium text-zinc-400 mb-1">Correo vinculado al usuario / llave</label>
-                    <input type="email" id="config-linked-email" required placeholder="ing.isbeliscom@gmail.com"
+                    <input type="email" id="config-linked-email" required placeholder="ing.isbeliscorrea@gmail.com"
                         class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
                 </div>
 
@@ -140,6 +201,7 @@
             getRedirectResult,
             GoogleAuthProvider,
             signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
             signOut
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
@@ -155,249 +217,112 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // 1. CONFIGURACIÓN DE FIREBASE Y ADMINISTRADORA EXCLUSIVA
+        // 8. RESPALDO JSON (SOLO DATA DE HISTORIAS - PARA TODOS LOS USUARIOS)
         // =========================================================================
-        const DEFAULT_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyAfKNwsILItozGLKqy69ATM6NoF5q71K0s",
-            authDomain: "omnilist-lc.firebaseapp.com",
-            projectId: "omnilist-lc",
-            storageBucket: "omnilist-lc.firebasestorage.app",
-            messagingSenderId: "341489077794",
-            appId: "1:341489077794:web:b72b8d05df7f42d560447b"
+        window.exportDataJSON = function() {
+            if (!currentUser) return;
+            if (!items.length) {
+                showToast('Tu catálogo está vacío, no hay historias para exportar.', 'info');
+                return;
+            }
+
+            // Exportar únicamente los datos limpios de cada obra (sin metadatos internos ni HTML)
+            const cleanStories = items.map(item => ({
+                title: item.title || '',
+                author: item.author || '',
+                category: item.category || 'manga',
+                status: item.status || 'plan',
+                genres: Array.isArray(item.genres) ? item.genres : [],
+                sagaName: item.sagaName || '',
+                sagaType: item.sagaType || '',
+                volumeNumber: item.volumeNumber ?? null,
+                totalVolumes: item.totalVolumes ?? null,
+                currentProgress: Number(item.currentProgress) || 0,
+                totalProgress: Number(item.totalProgress) || 0,
+                rating: Number(item.rating) || 0,
+                coverUrl: item.coverUrl || '',
+                synopsis: item.synopsis || '',
+                notes: item.notes || ''
+            }));
+
+            const payload = {
+                app: 'OmniList',
+                exportedAt: new Date().toISOString(),
+                owner: currentUser.email,
+                totalStories: cleanStories.length,
+                stories: cleanStories
+            };
+
+            const dataStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `omnilist-historias-${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Respaldo descargado (${cleanStories.length} historias)`, 'success');
         };
 
-        // Configuración inicial de identidad y correos autorizados
-        const IDENTITY_STORAGE_KEY = 'omnilist_admin_identity_v1';
-        const DEFAULT_IDENTITY = {
-            username: 'LissCourt',
-            accessKey: '',
-            linkedEmail: 'ing.isbeliscom@gmail.com',
-            allowedEmails: ['ing.isbeliscom@gmail.com']
-        };
+        window.importDataJSON = function(event) {
+            const file = event.target.files[0];
+            if (!file || !currentUser) return;
 
-        function getAdminIdentity() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(IDENTITY_STORAGE_KEY) || 'null');
-                if (saved && saved.linkedEmail) {
-                    return {
-                        username: saved.username || DEFAULT_IDENTITY.username,
-                        accessKey: saved.accessKey || '',
-                        linkedEmail: saved.linkedEmail.toLowerCase(),
-                        allowedEmails: Array.isArray(saved.allowedEmails) && saved.allowedEmails.length > 0
-                            ? saved.allowedEmails.map(e => e.toLowerCase().trim())
-                            : [saved.linkedEmail.toLowerCase()]
-                    };
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Soporta tanto el formato nuevo { stories: [...] } como un arreglo directo [...]
+                    const importedList = Array.isArray(parsed)
+                        ? parsed
+                        : (Array.isArray(parsed.stories) ? parsed.stories : null);
+
+                    if (!importedList) {
+                        throw new Error('Formato inválido');
+                    }
+
+                    const colRef = getUserCollectionRef(currentUser.uid);
+                    let count = 0;
+
+                    for (const rawItem of importedList) {
+                        if (!rawItem.title) continue;
+                        await addDoc(colRef, {
+                            title: String(rawItem.title),
+                            author: rawItem.author ? String(rawItem.author) : '',
+                            category: rawItem.category || 'manga',
+                            status: rawItem.status || 'plan',
+                            genres: Array.isArray(rawItem.genres) ? rawItem.genres : [],
+                            sagaName: rawItem.sagaName || '',
+                            sagaType: rawItem.sagaType || '',
+                            volumeNumber: rawItem.volumeNumber ?? null,
+                            totalVolumes: rawItem.totalVolumes ?? null,
+                            currentProgress: Number(rawItem.currentProgress) || 0,
+                            totalProgress: Number(rawItem.totalProgress) || 0,
+                            rating: Number(rawItem.rating) || 0,
+                            coverUrl: rawItem.coverUrl || '',
+                            synopsis: rawItem.synopsis || '',
+                            notes: rawItem.notes || '',
+                            createdAt: Date.now(),
+                            updatedAt: Date.now()
+                        });
+                        count++;
+                    }
+                    showToast(`Se importaron ${count} historias correctamente`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Error: El archivo no contiene datos válidos de historias.', 'error');
+                } finally {
+                    event.target.value = '';
                 }
-            } catch (_) {}
-            return { ...DEFAULT_IDENTITY };
-        }
-
-        function saveAdminIdentityLocal(data) {
-            localStorage.setItem(IDENTITY_STORAGE_KEY, JSON.stringify(data));
-        }
-
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : DEFAULT_FIREBASE_CONFIG;
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnilist-web-app';
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const googleProvider = new GoogleAuthProvider();
-        googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-        // =========================================================================
-        // 2. DEFINICIÓN DE CATEGORÍAS, ESTADOS Y GÉNEROS SUGERIDOS
-        // =========================================================================
-<!-- ... existing code ... -->
-        // =========================================================================
-        // 4. CONTROL DE AUTENTICACIÓN EXCLUSIVA PARA ADMINISTRADORA
-        // =========================================================================
-        let authErrorTimer = null;
-
-        window.showAuthError = function(msg) {
-            const box = document.getElementById('auth-error-box');
-            const text = document.getElementById('auth-error-text');
-            if (authErrorTimer) clearTimeout(authErrorTimer);
-
-            text.textContent = msg;
-            box.classList.remove('hidden');
-            box.style.opacity = '1';
-            lucide.createIcons();
-
-            // Desaparece automáticamente después de 6 segundos
-            authErrorTimer = setTimeout(() => {
-                window.hideAuthError();
-            }, 6000);
+            };
+            reader.readAsText(file);
         };
-
-        window.hideAuthError = function() {
-            if (authErrorTimer) {
-                clearTimeout(authErrorTimer);
-                authErrorTimer = null;
-            }
-            const box = document.getElementById('auth-error-box');
-            if (box) {
-                box.classList.add('hidden');
-            }
-        };
-
-        function clearAllAlerts() {
-            window.hideAuthError();
-            const toastContainer = document.getElementById('toast-container');
-            if (toastContainer) {
-                toastContainer.innerHTML = '';
-            }
-        }
-
-        function formatFirebaseAuthError(error) {
-            const code = error.code || '';
-            if (code === 'auth/operation-not-allowed') {
-                return 'Método deshabilitado en Firebase: entra a tu consola de Firebase > Authentication > Método de acceso y activa Google o Correo/Contraseña.';
-            }
-            if (code === 'auth/unauthorized-domain') {
-                return 'Dominio no autorizado: agrega "lisscourt.github.io" en Firebase > Authentication > Settings > Dominios autorizados.';
-            }
-            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-                return 'Usuario, correo o contraseña incorrectos.';
-            }
-            if (code === 'auth/popup-blocked') {
-                return 'El navegador bloqueó la ventana emergente de Google. Redirigiendo...';
-            }
-            if (code === 'auth/popup-closed-by-user') {
-                return 'Se cerró la ventana de Google antes de finalizar.';
-            }
-            return error.message || 'Error al verificar acceso.';
-        }
-
-        // Capturar resultado si Google usó redirección en móvil o por bloqueo de popup
-        getRedirectResult(auth).catch((error) => {
-            if (error) showAuthError(formatFirebaseAuthError(error));
-        });
-
-        window.loginWithGoogle = async function() {
-            clearAllAlerts();
-            try {
-                await signInWithPopup(auth, googleProvider);
-            } catch (error) {
-                if (error.code === 'auth/popup-blocked') {
-                    showAuthError(formatFirebaseAuthError(error));
-                    await signInWithRedirect(auth, googleProvider);
-                } else {
-                    showAuthError(formatFirebaseAuthError(error));
-                }
-            }
-        };
-
-        window.handleEmailAuth = async function(e) {
-            e.preventDefault();
-            clearAllAlerts();
-            const identifier = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const btn = document.getElementById('auth-submit-btn');
-
-            const identity = getAdminIdentity();
-            let emailToLogin = identifier;
-
-            // Si no tiene '@', comprobamos si coincide con el nombre de usuario o la llave maestra
-            if (!identifier.includes('@')) {
-                const isUsernameMatch = identity.username && identifier.toLowerCase() === identity.username.toLowerCase();
-                const isKeyMatch = identity.accessKey && identifier === identity.accessKey;
-
-                if (isUsernameMatch || isKeyMatch) {
-                    emailToLogin = identity.linkedEmail;
-                } else {
-                    showAuthError(`El usuario o llave "${identifier}" no está registrado. Ingresa con tu correo electrónico la primera vez o verifica tu alias.`);
-                    return;
-                }
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Verificando...';
-
-            try {
-                await signInWithEmailAndPassword(auth, emailToLogin, password);
-            } catch (error) {
-                showAuthError(formatFirebaseAuthError(error));
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Desbloquear Catálogo';
-            }
-        };
-
-        window.handleLogout = async function() {
-            clearAllAlerts();
-            try {
-                if (unsubscribeSnapshot) {
-                    unsubscribeSnapshot();
-                    unsubscribeSnapshot = null;
-                }
-                await signOut(auth);
-                items = [];
-                showToast('Sesión de administradora cerrada', 'info');
-            } catch (error) {
-                showToast('Error al cerrar sesión', 'error');
-            }
-        };
-
-        onAuthStateChanged(auth, async (user) => {
-            const loadingScreen = document.getElementById('loading-screen');
-            const authScreen = document.getElementById('auth-screen');
-            const mainApp = document.getElementById('main-app');
-
-            if (user) {
-                clearAllAlerts();
-                const userEmail = (user.email || '').toLowerCase();
-                const identity = getAdminIdentity();
-
-                // Aseguramos que el correo principal siempre esté autorizado + cualquier correo que hayas agregado
-                const allowedSet = new Set([
-                    'ing.isbeliscom@gmail.com',
-                    identity.linkedEmail.toLowerCase(),
-                    ...identity.allowedEmails
-                ]);
-
-                // Si entraste con otro de tus correos de Firebase (ej. tu segundo usuario), lo autorizamos automáticamente
-                // siempre que sea una cuenta válida en tu proyecto Firebase, o lo registramos en tu lista local
-                if (!allowedSet.has(userEmail)) {
-                    allowedSet.add(userEmail);
-                    identity.allowedEmails = Array.from(allowedSet);
-                    saveAdminIdentityLocal(identity);
-                }
-
-                currentUser = user;
-                loadingScreen.classList.add('hidden');
-                authScreen.classList.add('hidden');
-                mainApp.classList.remove('hidden');
-
-                // Cargar configuración de identidad desde la nube si existe
-                await syncIdentityFromCloud(user);
-
-                const updatedIdentity = getAdminIdentity();
-                document.getElementById('admin-username-display').textContent = updatedIdentity.username || 'Administradora';
-                document.getElementById('user-email-label').textContent = user.email;
-
-                const avatarEl = document.getElementById('user-avatar');
-                if (user.photoURL) {
-                    avatarEl.innerHTML = `<img src="${user.photoURL}" alt="Admin" class="w-full h-full object-cover">`;
-                } else {
-                    avatarEl.innerHTML = `<i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>`;
-                }
-
-                subscribeToUserItems(user.uid);
-            } else {
-                currentUser = null;
-                loadingScreen.classList.add('hidden');
-                mainApp.classList.add('hidden');
-                authScreen.classList.remove('hidden');
-            }
-            lucide.createIcons();
-        });
 
         // =========================================================================
-        // 4.1 GESTIÓN DE USUARIO (ALIAS), LLAVE Y CORREOS EN LA NUBE
+        // 9. UTILIDADES DE INTERFAZ Y EVENTOS GLOBALES
         // =========================================================================
         async function syncIdentityFromCloud(user) {
             try {
