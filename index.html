@@ -1,4 +1,97 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniList — Tu Catálogo Universal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+        /* Animaciones suaves */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Contenedor de Alertas Flotantes Temporales (Siempre por encima de cualquier ventana modal) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA DE ACCESO Y REGISTRO MULTIUSUARIO                            -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" class="hidden fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl animate-fade-in my-auto">
+            <!-- Logo -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20 mb-4">
+                    <i data-lucide="layers" class="w-7 h-7 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">OmniList</h1>
+                <p id="auth-subtitle" class="text-sm text-zinc-400 mt-1">Inicia sesión para sincronizar tu biblioteca en la nube</p>
+            </div>
+
             <!-- Mensaje de error de acceso (temporal y descartable) -->
             <div id="auth-error-box" class="hidden mb-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 text-xs flex items-start justify-between gap-2.5 transition-opacity duration-300">
                 <div class="flex items-start gap-2.5">
@@ -11,7 +104,7 @@
             </div>
 
             <!-- Botón Google (Disponible para cualquier usuario) -->
-            <button onclick="window.loginWithGoogle()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-semibold text-sm transition-all shadow-lg mb-4">
+            <button type="button" onclick="window.loginWithGoogle()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-semibold text-sm transition-all shadow-lg mb-4">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
                     <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -23,14 +116,14 @@
 
             <div class="relative flex py-2 items-center mb-4">
                 <div class="flex-grow border-t border-zinc-800"></div>
-                <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase tracking-wider">o con usuario / correo</span>
+                <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase tracking-wider">o con correo / usuario</span>
                 <div class="flex-grow border-t border-zinc-800"></div>
             </div>
 
             <!-- Formulario Usuario / Correo / Llave y Registro -->
             <form id="auth-form" onsubmit="window.handleEmailAuth(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Usuario, correo electrónico o llave</label>
+                    <label id="auth-identifier-label" class="block text-xs font-medium text-zinc-400 mb-1.5">Correo electrónico, usuario o llave</label>
                     <input type="text" id="auth-email" required placeholder="Ej. usuario@correo.com o LissCourt" class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500 transition-colors">
                 </div>
                 <div>
@@ -53,7 +146,51 @@
             </p>
         </div>
     </div>
-<!-- ... existing code ... -->
+
+    <!-- ===================================================================== -->
+    <!-- APLICACIÓN PRINCIPAL                                                  -->
+    <!-- ===================================================================== -->
+    <div id="app-container" class="hidden flex-1 flex flex-col">
+        <!-- Barra Superior -->
+        <header class="sticky top-0 z-30 bg-zinc-950/85 backdrop-blur-lg border-b border-zinc-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <!-- Marca -->
+                <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="window.resetFilters()">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-md shadow-brand-500/20">
+                        <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight text-white block leading-none">OmniList</span>
+                        <span class="text-[10px] text-zinc-400 font-medium tracking-wider uppercase">Universal Tracker</span>
+                    </div>
+                </div>
+
+                <!-- Buscador Desktop -->
+                <div class="hidden md:flex flex-1 max-w-md mx-4">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input-desktop" oninput="window.handleSearch(this.value)" placeholder="Buscar por título, autor, saga o género..."
+                            class="w-full pl-10 pr-4 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+                </div>
+
+                <!-- Acciones Jerarquizadas -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="window.openAddModal()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-lg shadow-brand-600/20 transition-all">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Añadir Obra</span>
+                    </button>
+
+                    <!-- Menú Desplegable de Perfil / Cuenta -->
+                    <div class="relative" id="admin-menu-wrapper">
+                        <button onclick="window.toggleAdminMenu()" class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-colors">
+                            <img id="user-avatar" src="https://placehold.co/32x32/4f46e5/ffffff?text=U" alt="Perfil" class="w-6 h-6 rounded-full object-cover">
+                            <span id="user-badge-role" class="hidden sm:inline text-xs font-medium text-zinc-200 max-w-[110px] truncate">Mi Cuenta</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+                        </button>
+
+                        <!-- Panel Desplegable -->
+                        <div id="admin-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl py-2 z-50 animate-fade-in">
                             <div class="px-3 py-2 border-b border-zinc-800/80 mb-1.5">
                                 <div id="admin-role-badge" class="hidden flex items-center gap-1.5 text-[11px] font-semibold text-amber-400">
                                     <i data-lucide="crown" class="w-3.5 h-3.5"></i>
@@ -63,7 +200,7 @@
                                     <i data-lucide="user" class="w-3.5 h-3.5"></i>
                                     <span>Mi Cuenta</span>
                                 </div>
-                                <p id="user-email-label" class="text-xs text-zinc-300 truncate mt-0.5">ing.isbeliscorrea@gmail.com</p>
+                                <p id="user-email-label" class="text-xs text-zinc-300 truncate mt-0.5">usuario@correo.com</p>
                             </div>
 
                             <!-- Sección Exclusiva de Administradora (Identidad y Llave) -->
@@ -110,14 +247,359 @@
                     </div>
                 </div>
             </div>
-        </header>
-                                </button>
-                            </div>
 
-                            <div class="px-2 py-1">
-                                <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-1 mb-1">Copias de Seguridad (JSON)</p>
-<!-- ... existing code ... -->
-    <!-- Modal: Confirmación de Eliminación -->
+            <!-- Buscador Móvil -->
+            <div class="md:hidden px-4 pb-3">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input-mobile" oninput="window.handleSearch(this.value)" placeholder="Buscar por título, autor, saga o género..."
+                        class="w-full pl-10 pr-4 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Tarjetas de Estadísticas Rápidas -->
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-brand-500/15 text-brand-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="library" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-zinc-400 font-medium">Total Obras</p>
+                        <p id="stat-total" class="text-xl font-bold text-white">0</p>
+                    </div>
+                </div>
+                <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="play-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-zinc-400 font-medium">Viendo / Leyendo</p>
+                        <p id="stat-active" class="text-xl font-bold text-white">0</p>
+                    </div>
+                </div>
+                <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-zinc-400 font-medium">Completados</p>
+                        <p id="stat-completed" class="text-xl font-bold text-white">0</p>
+                    </div>
+                </div>
+                <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-zinc-400 font-medium">Pendientes</p>
+                        <p id="stat-planned" class="text-xl font-bold text-white">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navegación de Categorías (Incluye Manhwa) -->
+            <section class="space-y-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-tabs">
+                    <button data-cat="all" onclick="window.setCategory('all')" class="cat-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20">
+                        Todo el Catálogo
+                    </button>
+                    <button data-cat="manga" onclick="window.setCategory('manga')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Manga
+                    </button>
+                    <button data-cat="manhwa" onclick="window.setCategory('manhwa')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Manhwa
+                    </button>
+                    <button data-cat="manhua" onclick="window.setCategory('manhua')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Manhua
+                    </button>
+                    <button data-cat="novela_ligera" onclick="window.setCategory('novela_ligera')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Novela Ligera
+                    </button>
+                    <button data-cat="libro" onclick="window.setCategory('libro')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Libros
+                    </button>
+                    <button data-cat="anime" onclick="window.setCategory('anime')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Anime
+                    </button>
+                    <button data-cat="serie" onclick="window.setCategory('serie')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Series
+                    </button>
+                    <button data-cat="pelicula" onclick="window.setCategory('pelicula')" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">
+                        Películas
+                    </button>
+                </div>
+
+                <!-- Filtros por Estado, Género y Orden -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="status-filters">
+                        <button data-status="all" onclick="window.setStatusFilter('all')" class="status-pill active px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-white">
+                            Todos
+                        </button>
+                        <button data-status="active" onclick="window.setStatusFilter('active')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900">
+                            Viendo / Leyendo
+                        </button>
+                        <button data-status="plan" onclick="window.setStatusFilter('plan')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900">
+                            Pendientes
+                        </button>
+                        <button data-status="completed" onclick="window.setStatusFilter('completed')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900">
+                            Completados
+                        </button>
+                        <button data-status="paused" onclick="window.setStatusFilter('paused')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900">
+                            En Pausa
+                        </button>
+                        <button data-status="dropped" onclick="window.setStatusFilter('dropped')" class="status-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900">
+                            Abandonados
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Selector de Género -->
+                        <select id="genre-filter" onchange="window.setGenreFilter(this.value)" class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-brand-500">
+                            <option value="all">Todos los géneros</option>
+                        </select>
+
+                        <!-- Selector de Orden -->
+                        <select id="sort-select" onchange="window.setSort(this.value)" class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-brand-500">
+                            <option value="updated">Recientes primero</option>
+                            <option value="saga">Agrupados por saga</option>
+                            <option value="title">Alfabético (A-Z)</option>
+                            <option value="rating">Mejor puntuación</option>
+                            <option value="progress">Mayor progreso</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Estado de Carga -->
+            <div id="loading-state" class="py-16 flex flex-col items-center justify-center text-zinc-400">
+                <div class="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                <p class="text-sm">Sincronizando tu catálogo...</p>
+            </div>
+
+            <!-- Estado Vacío -->
+            <div id="empty-state" class="hidden py-16 px-4 text-center bg-zinc-900/40 border border-dashed border-zinc-800 rounded-3xl">
+                <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto mb-4 text-zinc-500">
+                    <i data-lucide="folder-open" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-semibold text-zinc-200">No hay obras en esta vista</h3>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1 max-w-md mx-auto">
+                    Agrega tu primer manga, manhwa, libro, novela ligera, serie o película para comenzar a registrar tus capítulos, volúmenes y sagas.
+                </p>
+                <button onclick="window.openAddModal()" class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Añadir mi primera obra
+                </button>
+            </div>
+
+            <!-- Cuadrícula de Obras -->
+            <section id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Tarjetas inyectadas dinámicamente -->
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: AÑADIR / EDITAR OBRA                                           -->
+    <!-- ===================================================================== -->
+    <div id="item-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl my-auto animate-fade-in">
+            <!-- Cabecera Modal -->
+            <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+                <h2 id="modal-title" class="text-lg font-bold text-white">Añadir Nueva Obra</h2>
+                <button onclick="window.closeItemModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Formulario -->
+            <form id="item-form" onsubmit="window.saveItem(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="item-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Vista Previa de Portada -->
+                    <div class="sm:col-span-1 flex flex-col items-center">
+                        <div class="w-36 h-52 sm:w-full sm:h-60 rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden relative group">
+                            <img id="cover-preview" src="https://placehold.co/300x450/18181b/52525b?text=Sin+Portada" alt="Portada" class="w-full h-full object-cover">
+                            <label class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer text-xs text-white font-medium p-2 text-center">
+                                <i data-lucide="image-plus" class="w-6 h-6 mb-1.5 text-brand-400"></i>
+                                Subir imagen local
+                                <input type="file" accept="image/*" onchange="window.handleCoverFileUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                        <span class="text-[11px] text-zinc-500 mt-2 text-center">Pega un enlace o sube archivo</span>
+                    </div>
+
+                    <!-- Campos Principales -->
+                    <div class="sm:col-span-2 space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Título de la obra *</label>
+                            <input type="text" id="field-title" required placeholder="Ej. Solo Leveling, El Imperio Final, Dark..."
+                                class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                        </div>
+
+                        <div>
+                            <label id="label-author" class="block text-xs font-medium text-zinc-400 mb-1">Autor / Estudio / Creador</label>
+                            <input type="text" id="field-author" placeholder="Ej. Chugong, Brandon Sanderson, Eiichiro Oda..."
+                                class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1">Formato / Categoría *</label>
+                                <select id="field-category" onchange="window.updateUnitLabels()" class="w-full px-3 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                                    <option value="manga">Manga</option>
+                                    <option value="manhwa">Manhwa</option>
+                                    <option value="manhua">Manhua</option>
+                                    <option value="novela_ligera">Novela Ligera</option>
+                                    <option value="libro">Libro</option>
+                                    <option value="anime">Anime</option>
+                                    <option value="serie">Serie</option>
+                                    <option value="pelicula">Película</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1">Estado *</label>
+                                <select id="field-status" class="w-full px-3 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                                    <option value="active">Leyendo</option>
+                                    <option value="plan">Pendiente</option>
+                                    <option value="completed">Completado</option>
+                                    <option value="paused">En Pausa</option>
+                                    <option value="dropped">Abandonado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Géneros -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Géneros (separados por coma)</label>
+                            <input type="text" id="field-genres" placeholder="Ej. Fantasía, Acción, Romance, Ciencia Ficción..."
+                                class="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                            <div class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="window.appendGenreTag('Fantasía')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Fantasía</button>
+                                <button type="button" onclick="window.appendGenreTag('Romance')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Romance</button>
+                                <button type="button" onclick="window.appendGenreTag('Acción')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Acción</button>
+                                <button type="button" onclick="window.appendGenreTag('Drama')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Drama</button>
+                                <button type="button" onclick="window.appendGenreTag('Ciencia Ficción')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Sci-Fi</button>
+                                <button type="button" onclick="window.appendGenreTag('Misterio')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Misterio</button>
+                                <button type="button" onclick="window.appendGenreTag('Isekai')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-300">+ Isekai</button>
+                            </div>
+                        </div>
+
+                        <!-- Progreso y Puntuación -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label id="label-current" class="block text-xs font-medium text-zinc-400 mb-1">Cap. Actual</label>
+                                <input type="number" id="field-current" min="0" value="0"
+                                    class="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label id="label-total" class="block text-xs font-medium text-zinc-400 mb-1">Total Caps.</label>
+                                <input type="number" id="field-total" min="0" placeholder="0 = ?"
+                                    class="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1">Nota (1-10)</label>
+                                <input type="number" id="field-rating" min="0" max="10" step="0.5" placeholder="-"
+                                    class="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">URL de imagen de portada</label>
+                            <input type="url" id="field-cover" oninput="window.previewCoverUrl(this.value)" placeholder="https://ejemplo.com/portada.jpg"
+                                class="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-brand-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección de Saga / Colección / Volúmenes -->
+                <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-brand-400 flex items-center gap-1.5">
+                            <i data-lucide="books" class="w-4 h-4"></i>
+                            Saga / Colección / Conteo de Volúmenes (Opcional)
+                        </span>
+                        <span class="text-[11px] text-zinc-500">Agrupa libros o temporadas relacionadas</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-zinc-400 mb-1">Nombre de la Saga o Serie</label>
+                            <input type="text" id="field-saga-name" placeholder="Ej. Nacidos de la Bruma, Harry Potter..."
+                                class="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-zinc-400 mb-1">Tipo de colección</label>
+                            <select id="field-saga-type" class="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-brand-500">
+                                <option value="">Obra única / Independiente</option>
+                                <option value="Bilogía">Bilogía (2 libros/vols)</option>
+                                <option value="Trilogía">Trilogía (3 libros/vols)</option>
+                                <option value="Tetralogía">Tetralogía (4 libros/vols)</option>
+                                <option value="Pentalogía">Pentalogía (5 libros/vols)</option>
+                                <option value="Saga">Saga / Serie extensa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-zinc-400 mb-1">N° de Libro / Volumen actual</label>
+                            <input type="number" id="field-vol-number" min="1" step="0.5" placeholder="Ej. 1"
+                                class="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-zinc-400 mb-1">Total de Libros / Volúmenes</label>
+                            <input type="number" id="field-vol-total" min="1" placeholder="Ej. 3"
+                                class="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-brand-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sinopsis y Notas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Sinopsis / Descripción</label>
+                        <textarea id="field-synopsis" rows="3" placeholder="Escribe un resumen de la trama..."
+                            class="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Notas personales / Dónde lo dejaste</label>
+                        <textarea id="field-notes" rows="3" placeholder="Ej. Cap 142 en página 15, arco del torneo..."
+                            class="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500 resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Botones Guardar -->
+                <div class="pt-3 border-t border-zinc-800 flex items-center justify-end gap-3">
+                    <button type="button" onclick="window.closeItemModal()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-300 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="save-item-btn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition-all">
+                        Guardar Obra
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: DETALLE DE OBRA Y VOLÚMENES RELACIONADOS                       -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl my-auto animate-fade-in">
+            <div id="detail-content">
+                <!-- Inyectado por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN                                    -->
+    <!-- ===================================================================== -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-fade-in">
             <div class="w-12 h-12 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mb-4">
@@ -136,7 +618,9 @@
         </div>
     </div>
 
-    <!-- Modal: Configuración de Usuario, Llave y Correos Autorizados -->
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONFIGURACIÓN DE USUARIO Y LLAVE (SOLO ADMINISTRADORA)         -->
+    <!-- ===================================================================== -->
     <div id="identity-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-fade-in space-y-4">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
@@ -144,7 +628,7 @@
                     <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
                         <i data-lucide="key-round" class="w-4 h-4"></i>
                     </div>
-                    <h3 class="text-base font-bold text-white">Usuario y Llaves de Acceso</h3>
+                    <h3 class="text-base font-bold text-white">Usuario y Llave de Acceso</h3>
                 </div>
                 <button onclick="window.closeIdentityModal()" class="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -172,12 +656,6 @@
                         class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">Correos autorizados (separados por coma)</label>
-                    <textarea id="config-allowed-emails" rows="2" placeholder="correo1@gmail.com, correo2@gmail.com"
-                        class="w-full px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-brand-500 resize-none"></textarea>
-                </div>
-
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
                     <button type="button" onclick="window.closeIdentityModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-300">
                         Cancelar
@@ -190,7 +668,9 @@
         </div>
     </div>
 
-    <!-- Script Principal con Firebase SDK -->
+    <!-- ===================================================================== -->
+    <!-- SCRIPT PRINCIPAL CON FIREBASE SDK                                     -->
+    <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -217,7 +697,680 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // 8. RESPALDO JSON (SOLO DATA DE HISTORIAS - PARA TODOS LOS USUARIOS)
+        // 1. CONFIGURACIÓN DE FIREBASE
+        // =========================================================================
+        const ADMIN_EMAIL = 'ing.isbeliscorrea@gmail.com';
+        const IDENTITY_STORAGE_KEY = 'omnilist_admin_identity_v1';
+
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyAfKNwsILItozGLKqy69ATM6NoF5q71K0s",
+            authDomain: "omnilist-lc.firebaseapp.com",
+            projectId: "omnilist-lc",
+            storageBucket: "omnilist-lc.firebasestorage.app",
+            messagingSenderId: "341489077794",
+            appId: "1:341489077794:web:b72b8d05df7f42d560447b"
+        };
+
+        let firebaseConfig = defaultFirebaseConfig;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+                const parsed = JSON.parse(__firebase_config);
+                if (parsed && parsed.apiKey) {
+                    firebaseConfig = parsed;
+                }
+            } catch (e) {
+                console.warn("Usando configuración por defecto de Firebase.");
+            }
+        }
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'omnilist-universal-app';
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        // =========================================================================
+        // 2. GESTIÓN DE IDENTIDAD DE ADMINISTRADORA (ALIAS / LLAVE)
+        // =========================================================================
+        function getAdminIdentity() {
+            const defaults = {
+                username: 'LissCourt',
+                accessKey: '',
+                linkedEmail: ADMIN_EMAIL
+            };
+            try {
+                const saved = JSON.parse(localStorage.getItem(IDENTITY_STORAGE_KEY) || '{}');
+                return {
+                    username: saved.username || defaults.username,
+                    accessKey: saved.accessKey || defaults.accessKey,
+                    linkedEmail: saved.linkedEmail || defaults.linkedEmail
+                };
+            } catch {
+                return defaults;
+            }
+        }
+
+        function saveAdminIdentityLocal(data) {
+            localStorage.setItem(IDENTITY_STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function isAdminUser(user) {
+            return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+        }
+
+        function resolveLoginIdentifier(rawInput) {
+            const cleaned = rawInput.trim();
+            const lower = cleaned.toLowerCase();
+            const identity = getAdminIdentity();
+
+            if (identity.username && lower === identity.username.trim().toLowerCase()) {
+                return identity.linkedEmail || ADMIN_EMAIL;
+            }
+            if (identity.accessKey && cleaned === identity.accessKey.trim()) {
+                return identity.linkedEmail || ADMIN_EMAIL;
+            }
+            return cleaned;
+        }
+
+        // =========================================================================
+        // 3. ESTADO GLOBAL Y METADATOS DE CATEGORÍAS
+        // =========================================================================
+        let currentUser = null;
+        let items = [];
+        let unsubscribeSnapshot = null;
+        let isRegisterMode = false;
+
+        let activeCategory = 'all';
+        let activeStatus = 'all';
+        let activeGenre = 'all';
+        let searchQuery = '';
+        let sortBy = 'updated';
+
+        const CATEGORY_META = {
+            manga: { label: 'Manga', unit: 'Caps.', authorLabel: 'Mangaka / Autor', isReading: true, color: 'bg-rose-500/15 text-rose-400 border-rose-500/30', icon: 'book-open' },
+            manhwa: { label: 'Manhwa', unit: 'Caps.', authorLabel: 'Autor / Artista', isReading: true, color: 'bg-teal-500/15 text-teal-400 border-teal-500/30', icon: 'book-open' },
+            manhua: { label: 'Manhua', unit: 'Caps.', authorLabel: 'Autor / Artista', isReading: true, color: 'bg-orange-500/15 text-orange-400 border-orange-500/30', icon: 'scroll' },
+            novela_ligera: { label: 'Novela Ligera', unit: 'Caps.', authorLabel: 'Autor / Ilustrador', isReading: true, color: 'bg-purple-500/15 text-purple-400 border-purple-500/30', icon: 'book' },
+            libro: { label: 'Libro', unit: 'Págs.', authorLabel: 'Autor / Escritor', isReading: true, color: 'bg-amber-500/15 text-amber-400 border-amber-500/30', icon: 'bookmark' },
+            anime: { label: 'Anime', unit: 'Epis.', authorLabel: 'Estudio / Director', isReading: false, color: 'bg-sky-500/15 text-sky-400 border-sky-500/30', icon: 'tv' },
+            serie: { label: 'Serie', unit: 'Epis.', authorLabel: 'Creador / Cadena', isReading: false, color: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30', icon: 'clapperboard' },
+            pelicula: { label: 'Película', unit: 'Min.', authorLabel: 'Director / Estudio', isReading: false, color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', icon: 'film' }
+        };
+
+        function getStatusLabel(statusKey, categoryKey = 'manga') {
+            if (statusKey === 'active') {
+                const isReading = CATEGORY_META[categoryKey]?.isReading ?? true;
+                return isReading ? 'Leyendo' : 'Viendo';
+            }
+            const staticMap = {
+                plan: 'Pendiente',
+                completed: 'Completado',
+                paused: 'En Pausa',
+                dropped: 'Abandonado'
+            };
+            return staticMap[statusKey] || 'Pendiente';
+        }
+
+        const STATUS_STYLES = {
+            active: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+            plan: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+            completed: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+            paused: 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20',
+            dropped: 'text-red-400 bg-red-500/10 border-red-500/20'
+        };
+
+        // =========================================================================
+        // 4. GESTIÓN DE ALERTAS TEMPORALES
+        // =========================================================================
+        let authErrorTimer = null;
+
+        function clearAllAlerts() {
+            window.hideAuthError();
+            const toastContainer = document.getElementById('toast-container');
+            if (toastContainer) toastContainer.innerHTML = '';
+        }
+
+        function showAuthError(msg) {
+            clearAllAlerts();
+            const box = document.getElementById('auth-error-box');
+            const text = document.getElementById('auth-error-text');
+            text.textContent = msg;
+            box.classList.remove('hidden');
+            lucide.createIcons();
+
+            if (authErrorTimer) clearTimeout(authErrorTimer);
+            authErrorTimer = setTimeout(() => {
+                window.hideAuthError();
+            }, 5500);
+        }
+
+        window.hideAuthError = function() {
+            const box = document.getElementById('auth-error-box');
+            if (box) box.classList.add('hidden');
+            if (authErrorTimer) {
+                clearTimeout(authErrorTimer);
+                authErrorTimer = null;
+            }
+        };
+
+        // =========================================================================
+        // 5. AUTENTICACIÓN MULTIUSUARIO
+        // =========================================================================
+        getRedirectResult(auth).catch((error) => {
+            console.error("Error en redirección Google:", error);
+            showAuthError(translateFirebaseAuthError(error));
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            clearAllAlerts();
+            const authScreen = document.getElementById('auth-screen');
+            const appContainer = document.getElementById('app-container');
+
+            if (user) {
+                currentUser = user;
+                const adminMode = isAdminUser(user);
+
+                if (adminMode) {
+                    await syncIdentityFromCloud(user);
+                }
+
+                const identity = getAdminIdentity();
+                const displayName = adminMode
+                    ? (identity.username || 'Administradora')
+                    : (user.displayName || user.email?.split('@')[0] || 'Usuario');
+
+                // Actualizar cabecera según rol (Administradora vs Usuario estándar)
+                document.getElementById('user-email-label').textContent = user.email || 'Cuenta activa';
+                document.getElementById('user-badge-role').textContent = displayName;
+                document.getElementById('admin-username-display').textContent = displayName;
+
+                if (adminMode) {
+                    document.getElementById('admin-role-badge').classList.remove('hidden');
+                    document.getElementById('user-role-badge').classList.add('hidden');
+                    document.getElementById('admin-only-controls').classList.remove('hidden');
+                } else {
+                    document.getElementById('admin-role-badge').classList.add('hidden');
+                    document.getElementById('user-role-badge').classList.remove('hidden');
+                    document.getElementById('admin-only-controls').classList.add('hidden');
+                }
+
+                if (user.photoURL) {
+                    document.getElementById('user-avatar').src = user.photoURL;
+                } else {
+                    const initial = displayName.charAt(0).toUpperCase();
+                    document.getElementById('user-avatar').src = `https://placehold.co/32x32/4f46e5/ffffff?text=${initial}`;
+                }
+
+                authScreen.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                subscribeToUserItems(user.uid);
+            } else {
+                currentUser = null;
+                if (unsubscribeSnapshot) {
+                    unsubscribeSnapshot();
+                    unsubscribeSnapshot = null;
+                }
+                items = [];
+                appContainer.classList.add('hidden');
+                authScreen.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        });
+
+        window.toggleAuthMode = function() {
+            clearAllAlerts();
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('auth-subtitle').textContent = isRegisterMode
+                ? 'Crea tu cuenta gratuita para guardar tus listas'
+                : 'Inicia sesión para sincronizar tu biblioteca en la nube';
+            document.getElementById('auth-identifier-label').textContent = isRegisterMode
+                ? 'Correo electrónico *'
+                : 'Correo electrónico, usuario o llave';
+            document.getElementById('auth-email').placeholder = isRegisterMode
+                ? 'tu-correo@gmail.com'
+                : 'Ej. usuario@correo.com o LissCourt';
+            document.getElementById('auth-submit-btn').textContent = isRegisterMode
+                ? 'Crear Cuenta'
+                : 'Iniciar Sesión';
+            document.getElementById('auth-toggle-btn').textContent = isRegisterMode
+                ? '¿Ya tienes cuenta? Inicia sesión'
+                : '¿No tienes cuenta? Regístrate aquí';
+        };
+
+        window.handleEmailAuth = async function(e) {
+            e.preventDefault();
+            clearAllAlerts();
+            const rawIdentifier = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const btn = document.getElementById('auth-submit-btn');
+
+            const email = isRegisterMode ? rawIdentifier.trim() : resolveLoginIdentifier(rawIdentifier);
+
+            if (!email.includes('@')) {
+                showAuthError('Usuario o llave no reconocidos. Ingresa un correo válido.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+
+            try {
+                if (isRegisterMode) {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast('¡Cuenta creada con éxito!', 'success');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast('¡Bienvenido/a a OmniList!', 'success');
+                }
+            } catch (error) {
+                console.error(error);
+                showAuthError(translateFirebaseAuthError(error));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = isRegisterMode ? 'Crear Cuenta' : 'Iniciar Sesión';
+            }
+        };
+
+        window.loginWithGoogle = async function() {
+            clearAllAlerts();
+            try {
+                await signInWithPopup(auth, googleProvider);
+                showToast('Sesión iniciada con Google', 'success');
+            } catch (error) {
+                console.error(error);
+                if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+                    showToast('Redirigiendo a Google...', 'info');
+                    await signInWithRedirect(auth, googleProvider);
+                    return;
+                }
+                showAuthError(translateFirebaseAuthError(error));
+            }
+        };
+
+        window.handleLogout = async function() {
+            clearAllAlerts();
+            try {
+                await signOut(auth);
+                showToast('Sesión cerrada', 'info');
+            } catch (error) {
+                showToast('Error al cerrar sesión', 'error');
+            }
+        };
+
+        function translateFirebaseAuthError(err) {
+            const code = err?.code || '';
+            if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
+                return 'Usuario, correo o contraseña incorrectos.';
+            }
+            if (code.includes('email-already-in-use')) {
+                return 'Este correo ya está registrado. Intenta iniciar sesión.';
+            }
+            if (code.includes('weak-password')) {
+                return 'La contraseña debe tener al menos 6 caracteres.';
+            }
+            if (code.includes('operation-not-allowed')) {
+                return 'Habilita Google y Correo/Contraseña en Firebase > Authentication > Sign-in method.';
+            }
+            if (code.includes('unauthorized-domain')) {
+                return 'Agrega lisscourt.github.io en Firebase > Authentication > Settings > Dominios autorizados.';
+            }
+            if (code.includes('popup-closed-by-user')) {
+                return 'Cerraste la ventana de Google antes de completar el acceso.';
+            }
+            return err?.message || 'Error de autenticación.';
+        }
+
+        // =========================================================================
+        // 6. SINCRONIZACIÓN EN TIEMPO REAL CON FIRESTORE (AISLADA POR USUARIO)
+        // =========================================================================
+        function getUserCollectionRef(uid) {
+            return collection(db, 'artifacts', appId, 'users', uid, 'items');
+        }
+
+        function subscribeToUserItems(uid) {
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+            clearAllAlerts();
+            const colRef = getUserCollectionRef(uid);
+
+            unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+                items = snapshot.docs.map(docSnap => ({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                }));
+                renderAll();
+            }, (error) => {
+                console.error("Error leyendo Firestore:", error);
+                showToast('Verifica las reglas de Firestore en tu consola de Firebase.', 'error');
+            });
+        }
+
+        // =========================================================================
+        // 7. OPERACIONES CRUD (AÑADIR, EDITAR, PROGRESO +1, ELIMINAR)
+        // =========================================================================
+        window.saveItem = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            clearAllAlerts();
+
+            const btn = document.getElementById('save-item-btn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            const id = document.getElementById('item-id').value;
+            const title = document.getElementById('field-title').value.trim();
+            const author = document.getElementById('field-author').value.trim();
+            const category = document.getElementById('field-category').value;
+            const status = document.getElementById('field-status').value;
+            const rawGenres = document.getElementById('field-genres').value;
+            const genres = rawGenres
+                .split(',')
+                .map(g => g.trim())
+                .filter(Boolean)
+                .map(g => g.charAt(0).toUpperCase() + g.slice(1));
+
+            const currentProgress = Number(document.getElementById('field-current').value) || 0;
+            const totalProgress = Number(document.getElementById('field-total').value) || 0;
+            const rating = Number(document.getElementById('field-rating').value) || 0;
+            const coverUrl = document.getElementById('field-cover').value.trim();
+            const synopsis = document.getElementById('field-synopsis').value.trim();
+            const notes = document.getElementById('field-notes').value.trim();
+
+            const sagaName = document.getElementById('field-saga-name').value.trim();
+            const sagaType = document.getElementById('field-saga-type').value;
+            const volNumberRaw = document.getElementById('field-vol-number').value;
+            const volTotalRaw = document.getElementById('field-vol-total').value;
+            const volumeNumber = volNumberRaw ? Number(volNumberRaw) : null;
+            const totalVolumes = volTotalRaw ? Number(volTotalRaw) : null;
+
+            const payload = {
+                title,
+                author,
+                category,
+                status,
+                genres,
+                sagaName,
+                sagaType,
+                volumeNumber,
+                totalVolumes,
+                currentProgress,
+                totalProgress,
+                rating,
+                coverUrl,
+                synopsis,
+                notes,
+                updatedAt: Date.now()
+            };
+
+            try {
+                const colRef = getUserCollectionRef(currentUser.uid);
+                if (id) {
+                    const docRef = doc(colRef, id);
+                    await updateDoc(docRef, payload);
+                    showToast('Obra actualizada correctamente', 'success');
+                } else {
+                    payload.createdAt = Date.now();
+                    await addDoc(colRef, payload);
+                    showToast('Obra añadida a tu catálogo', 'success');
+                }
+                window.closeItemModal();
+            } catch (error) {
+                console.error("Error guardando:", error);
+                showToast('Error al guardar en la base de datos', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Guardar Obra';
+            }
+        };
+
+        window.incrementProgress = async function(id, event) {
+            if (event) event.stopPropagation();
+            if (!currentUser) return;
+            clearAllAlerts();
+
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            const nextVal = (Number(item.currentProgress) || 0) + 1;
+            const updates = {
+                currentProgress: nextVal,
+                updatedAt: Date.now()
+            };
+
+            if (item.totalProgress > 0 && nextVal >= item.totalProgress) {
+                updates.status = 'completed';
+                updates.currentProgress = item.totalProgress;
+            }
+
+            try {
+                const docRef = doc(getUserCollectionRef(currentUser.uid), id);
+                await updateDoc(docRef, updates);
+                showToast(`Progreso actualizado: ${updates.currentProgress} ${CATEGORY_META[item.category]?.unit || ''}`, 'success');
+            } catch (error) {
+                showToast('No se pudo actualizar el progreso', 'error');
+            }
+        };
+
+        window.confirmDelete = function(id, title, event) {
+            if (event) event.stopPropagation();
+            clearAllAlerts();
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-text').textContent = `Se eliminará "${title}" de forma permanente.`;
+            const confirmBtn = document.getElementById('confirm-delete-btn');
+
+            confirmBtn.onclick = async () => {
+                clearAllAlerts();
+                try {
+                    await deleteDoc(doc(getUserCollectionRef(currentUser.uid), id));
+                    window.closeConfirmModal();
+                    window.closeDetailModal();
+                    showToast('Obra eliminada', 'info');
+                } catch (err) {
+                    showToast('Error al eliminar', 'error');
+                }
+            };
+            modal.classList.remove('hidden');
+        };
+
+        // =========================================================================
+        // 8. FILTRADO, GÉNEROS DINÁMICOS Y RENDERIZADO DE TARJETAS
+        // =========================================================================
+        function updateGenreDropdown() {
+            const select = document.getElementById('genre-filter');
+            if (!select) return;
+
+            const genreSet = new Set();
+            items.forEach(item => {
+                if (Array.isArray(item.genres)) {
+                    item.genres.forEach(g => genreSet.add(g));
+                }
+            });
+
+            const sortedGenres = Array.from(genreSet).sort((a, b) => a.localeCompare(b));
+            const currentVal = activeGenre;
+
+            select.innerHTML = `<option value="all">Todos los géneros (${sortedGenres.length})</option>` +
+                sortedGenres.map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+
+            if (sortedGenres.includes(currentVal)) {
+                select.value = currentVal;
+            } else {
+                activeGenre = 'all';
+                select.value = 'all';
+            }
+        }
+
+        function renderAll() {
+            document.getElementById('loading-state').classList.add('hidden');
+            updateGenreDropdown();
+
+            // 1. Estadísticas globales
+            document.getElementById('stat-total').textContent = items.length;
+            document.getElementById('stat-active').textContent = items.filter(i => i.status === 'active').length;
+            document.getElementById('stat-completed').textContent = items.filter(i => i.status === 'completed').length;
+            document.getElementById('stat-planned').textContent = items.filter(i => i.status === 'plan').length;
+
+            // 2. Filtrar lista
+            let filtered = items.filter(item => {
+                const matchCat = activeCategory === 'all' || item.category === activeCategory;
+                const matchStatus = activeStatus === 'all' || item.status === activeStatus;
+                const matchGenre = activeGenre === 'all' || (Array.isArray(item.genres) && item.genres.includes(activeGenre));
+
+                const q = searchQuery.toLowerCase();
+                const matchQuery = !q ||
+                    (item.title && item.title.toLowerCase().includes(q)) ||
+                    (item.author && item.author.toLowerCase().includes(q)) ||
+                    (item.sagaName && item.sagaName.toLowerCase().includes(q)) ||
+                    (Array.isArray(item.genres) && item.genres.some(g => g.toLowerCase().includes(q))) ||
+                    (item.synopsis && item.synopsis.toLowerCase().includes(q)) ||
+                    (item.notes && item.notes.toLowerCase().includes(q));
+
+                return matchCat && matchStatus && matchGenre && matchQuery;
+            });
+
+            // 3. Ordenar
+            filtered.sort((a, b) => {
+                if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+                if (sortBy === 'saga') {
+                    const sagaA = a.sagaName || 'zzzz';
+                    const sagaB = b.sagaName || 'zzzz';
+                    if (sagaA !== sagaB) return sagaA.localeCompare(sagaB);
+                    return (a.volumeNumber || 0) - (b.volumeNumber || 0);
+                }
+                if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
+                if (sortBy === 'progress') {
+                    const pA = a.totalProgress > 0 ? (a.currentProgress / a.totalProgress) : 0;
+                    const pB = b.totalProgress > 0 ? (b.currentProgress / b.totalProgress) : 0;
+                    return pB - pA;
+                }
+                return (b.updatedAt || 0) - (a.updatedAt || 0);
+            });
+
+            // 4. Renderizar tarjetas
+            const grid = document.getElementById('items-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const cat = CATEGORY_META[item.category] || CATEGORY_META.manga;
+                const statusLabel = getStatusLabel(item.status, item.category);
+                const statusStyle = STATUS_STYLES[item.status] || STATUS_STYLES.plan;
+                const curr = Number(item.currentProgress) || 0;
+                const tot = Number(item.totalProgress) || 0;
+                const pct = tot > 0 ? Math.min(100, Math.round((curr / tot) * 100)) : (curr > 0 ? 100 : 0);
+                const fallbackImg = `https://placehold.co/300x450/18181b/71717a?text=${encodeURIComponent(item.title.slice(0, 18))}`;
+                const cover = item.coverUrl || fallbackImg;
+
+                let sagaBadgeHtml = '';
+                if (item.sagaName || item.volumeNumber) {
+                    const volPart = item.volumeNumber
+                        ? (item.totalVolumes ? `Vol. ${item.volumeNumber}/${item.totalVolumes}` : `Vol. ${item.volumeNumber}`)
+                        : '';
+                    const sagaTitlePart = item.sagaName ? escapeHTML(item.sagaName) : (item.sagaType || 'Colección');
+                    sagaBadgeHtml = `
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-500/15 border border-brand-500/25 text-brand-300 text-[10px] font-medium mb-1.5 max-w-full">
+                            <i data-lucide="layers" class="w-3 h-3 shrink-0"></i>
+                            <span class="truncate">${sagaTitlePart}${volPart ? ` · ${volPart}` : ''}</span>
+                        </div>
+                    `;
+                }
+
+                const genresList = Array.isArray(item.genres) ? item.genres : [];
+                const genresHtml = genresList.length > 0
+                    ? `<div class="flex flex-wrap gap-1 mb-2.5">
+                        ${genresList.slice(0, 3).map(g => `
+                            <span onclick="event.stopPropagation(); window.setGenreFilter('${escapeHTML(g)}')" class="px-1.5 py-0.5 rounded bg-zinc-800/90 hover:bg-brand-500/20 hover:text-brand-300 text-[10px] text-zinc-400 cursor-pointer transition-colors">
+                                ${escapeHTML(g)}
+                            </span>
+                        `).join('')}
+                        ${genresList.length > 3 ? `<span class="text-[10px] text-zinc-500 self-center">+${genresList.length - 3}</span>` : ''}
+                       </div>`
+                    : '';
+
+                return `
+                <article onclick="window.openDetailModal('${item.id}')" class="group bg-zinc-900/80 hover:bg-zinc-900 border border-zinc-800/80 hover:border-zinc-700 rounded-2xl overflow-hidden flex flex-col transition-all duration-200 cursor-pointer shadow-lg hover:shadow-xl">
+                    <div class="flex p-3.5 gap-3.5">
+                        <!-- Portada Miniatura -->
+                        <div class="w-24 h-36 rounded-xl bg-zinc-950 overflow-hidden shrink-0 relative border border-zinc-800/80">
+                            <img src="${cover}" onerror="this.src='${fallbackImg}'" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            ${item.rating > 0 ? `
+                            <div class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-md text-[10px] font-bold text-amber-400 flex items-center gap-0.5">
+                                <i data-lucide="star" class="w-2.5 h-2.5 fill-amber-400"></i>
+                                ${item.rating}
+                            </div>` : ''}
+                        </div>
+
+                        <!-- Información -->
+                        <div class="flex-1 min-w-0 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${cat.color}">
+                                        ${cat.label}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-medium border ${statusStyle}">
+                                        ${statusLabel}
+                                    </span>
+                                </div>
+                                <h3 class="font-bold text-sm text-zinc-100 line-clamp-2 group-hover:text-brand-400 transition-colors" title="${escapeHTML(item.title)}">
+                                    ${escapeHTML(item.title)}
+                                </h3>
+                                ${item.author ? `
+                                <p class="text-[11px] text-zinc-400 truncate mt-0.5 flex items-center gap-1">
+                                    <i data-lucide="pen-tool" class="w-3 h-3 text-zinc-500 shrink-0"></i>
+                                    <span>${escapeHTML(item.author)}</span>
+                                </p>` : ''}
+                                <div class="mt-1">${sagaBadgeHtml}</div>
+                            </div>
+
+                            <!-- Barra de Progreso -->
+                            <div class="mt-2">
+                                <div class="flex items-center justify-between text-[11px] mb-1">
+                                    <span class="text-zinc-400 font-medium">${cat.unit}</span>
+                                    <span class="text-zinc-200 font-semibold">${curr} <span class="text-zinc-500">/ ${tot > 0 ? tot : '?'}</span></span>
+                                </div>
+                                <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-brand-500 to-purple-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${genresHtml ? `<div class="px-3.5">${genresHtml}</div>` : ''}
+
+                    <!-- Pie de Tarjeta -->
+                    <div class="mt-auto px-3.5 py-2.5 bg-zinc-950/60 border-t border-zinc-800/60 flex items-center justify-between gap-2">
+                        <p class="text-[11px] text-zinc-500 truncate flex-1">
+                            ${item.notes ? escapeHTML(item.notes) : (item.synopsis ? escapeHTML(item.synopsis) : 'Sin notas adicionales')}
+                        </p>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="window.incrementProgress('${item.id}', event)" title="Sumar +1 ${cat.unit}"
+                                class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white text-xs font-bold transition-colors">
+                                +1
+                            </button>
+                            <button onclick="window.openEditModal('${item.id}', event)" title="Editar"
+                                class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 9. RESPALDO JSON (SOLO DATA DE HISTORIAS - PARA TODOS LOS USUARIOS)
         // =========================================================================
         window.exportDataJSON = function() {
             if (!currentUser) return;
@@ -226,7 +1379,6 @@
                 return;
             }
 
-            // Exportar únicamente los datos limpios de cada obra (sin metadatos internos ni HTML)
             const cleanStories = items.map(item => ({
                 title: item.title || '',
                 author: item.author || '',
@@ -275,7 +1427,6 @@
             reader.onload = async (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    // Soporta tanto el formato nuevo { stories: [...] } como un arreglo directo [...]
                     const importedList = Array.isArray(parsed)
                         ? parsed
                         : (Array.isArray(parsed.stories) ? parsed.stories : null);
@@ -322,7 +1473,7 @@
         };
 
         // =========================================================================
-        // 9. UTILIDADES DE INTERFAZ Y EVENTOS GLOBALES
+        // 10. IDENTIDAD DE ADMINISTRADORA EN LA NUBE
         // =========================================================================
         async function syncIdentityFromCloud(user) {
             try {
@@ -334,12 +1485,7 @@
                     const merged = {
                         username: cloudData.username || localData.username,
                         accessKey: cloudData.accessKey || localData.accessKey,
-                        linkedEmail: cloudData.linkedEmail || user.email.toLowerCase(),
-                        allowedEmails: Array.from(new Set([
-                            ...(localData.allowedEmails || []),
-                            ...(cloudData.allowedEmails || []),
-                            user.email.toLowerCase()
-                        ]))
+                        linkedEmail: cloudData.linkedEmail || ADMIN_EMAIL
                     };
                     saveAdminIdentityLocal(merged);
                 }
@@ -353,8 +1499,7 @@
             const identity = getAdminIdentity();
             document.getElementById('config-username').value = identity.username || '';
             document.getElementById('config-access-key').value = identity.accessKey || '';
-            document.getElementById('config-linked-email').value = identity.linkedEmail || (currentUser?.email || '');
-            document.getElementById('config-allowed-emails').value = (identity.allowedEmails || []).join(', ');
+            document.getElementById('config-linked-email').value = identity.linkedEmail || ADMIN_EMAIL;
             document.getElementById('identity-modal').classList.remove('hidden');
             lucide.createIcons();
         };
@@ -369,29 +1514,16 @@
             const username = document.getElementById('config-username').value.trim();
             const accessKey = document.getElementById('config-access-key').value.trim();
             const linkedEmail = document.getElementById('config-linked-email').value.trim().toLowerCase();
-            const rawAllowed = document.getElementById('config-allowed-emails').value;
-
-            const allowedList = rawAllowed
-                .split(',')
-                .map(em => em.trim().toLowerCase())
-                .filter(Boolean);
-
-            if (linkedEmail && !allowedList.includes(linkedEmail)) {
-                allowedList.push(linkedEmail);
-            }
-            if (currentUser?.email && !allowedList.includes(currentUser.email.toLowerCase())) {
-                allowedList.push(currentUser.email.toLowerCase());
-            }
 
             const updated = {
                 username: username || 'LissCourt',
                 accessKey,
-                linkedEmail,
-                allowedEmails: allowedList
+                linkedEmail: linkedEmail || ADMIN_EMAIL
             };
 
             saveAdminIdentityLocal(updated);
             document.getElementById('admin-username-display').textContent = updated.username;
+            document.getElementById('user-badge-role').textContent = updated.username;
 
             if (currentUser) {
                 try {
@@ -407,33 +1539,317 @@
         };
 
         // =========================================================================
-        // 5. SINCRONIZACIÓN EN TIEMPO REAL CON FIRESTORE
+        // 11. UTILIDADES DE INTERFAZ Y EVENTOS GLOBALES
         // =========================================================================
-        function getUserCollectionRef(uid) {
-            return collection(db, 'artifacts', appId, 'users', uid, 'items');
-        }
+        window.toggleAdminMenu = function() {
+            const dropdown = document.getElementById('admin-dropdown');
+            dropdown.classList.toggle('hidden');
+            lucide.createIcons();
+        };
 
-        function subscribeToUserItems(uid) {
-            if (unsubscribeSnapshot) unsubscribeSnapshot();
-            clearAllAlerts();
-            const colRef = getUserCollectionRef(uid);
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('admin-menu-wrapper');
+            const dropdown = document.getElementById('admin-dropdown');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
 
-            unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
-                items = snapshot.docs.map(docSnap => ({
-                    id: docSnap.id,
-                    ...docSnap.data()
-                }));
-                renderAll();
-            }, (error) => {
-                console.error("Error leyendo Firestore:", error);
-                showToast('Verifica las reglas de Firestore en tu consola de Firebase.', 'error');
+        window.setCategory = function(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20';
+                } else {
+                    btn.className = 'cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800';
+                }
             });
+            renderAll();
+        };
+
+        window.setStatusFilter = function(status) {
+            activeStatus = status;
+            document.querySelectorAll('.status-pill').forEach(btn => {
+                if (btn.dataset.status === status) {
+                    btn.className = 'status-pill active px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-white';
+                } else {
+                    btn.className = 'status-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900';
+                }
+            });
+            renderAll();
+        };
+
+        window.setGenreFilter = function(genre) {
+            activeGenre = genre;
+            const select = document.getElementById('genre-filter');
+            if (select) select.value = genre;
+            renderAll();
+        };
+
+        window.handleSearch = function(val) {
+            searchQuery = val;
+            document.getElementById('search-input-desktop').value = val;
+            document.getElementById('search-input-mobile').value = val;
+            renderAll();
+        };
+
+        window.setSort = function(val) {
+            sortBy = val;
+            renderAll();
+        };
+
+        window.resetFilters = function() {
+            window.setCategory('all');
+            window.setStatusFilter('all');
+            window.setGenreFilter('all');
+            window.handleSearch('');
+        };
+
+        window.appendGenreTag = function(tag) {
+            const input = document.getElementById('field-genres');
+            const current = input.value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+            if (!current.some(g => g.toLowerCase() === tag.toLowerCase())) {
+                current.push(tag);
+                input.value = current.join(', ');
+            }
+        };
+
+        window.openAddModal = function() {
+            clearAllAlerts();
+            document.getElementById('modal-title').textContent = 'Añadir Nueva Obra';
+            document.getElementById('item-form').reset();
+            document.getElementById('item-id').value = '';
+            document.getElementById('cover-preview').src = 'https://placehold.co/300x450/18181b/52525b?text=Sin+Portada';
+            if (activeCategory !== 'all') {
+                document.getElementById('field-category').value = activeCategory;
+            }
+            window.updateUnitLabels();
+            document.getElementById('item-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.openEditModal = function(id, event) {
+            if (event) event.stopPropagation();
+            clearAllAlerts();
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-title').textContent = 'Editar Obra';
+            document.getElementById('item-id').value = item.id;
+            document.getElementById('field-title').value = item.title || '';
+            document.getElementById('field-author').value = item.author || '';
+            document.getElementById('field-category').value = item.category || 'manga';
+            window.updateUnitLabels();
+
+            document.getElementById('field-status').value = item.status || 'plan';
+            document.getElementById('field-genres').value = Array.isArray(item.genres) ? item.genres.join(', ') : '';
+            document.getElementById('field-current').value = item.currentProgress || 0;
+            document.getElementById('field-total').value = item.totalProgress || '';
+            document.getElementById('field-rating').value = item.rating || '';
+            document.getElementById('field-cover').value = item.coverUrl || '';
+            document.getElementById('field-saga-name').value = item.sagaName || '';
+            document.getElementById('field-saga-type').value = item.sagaType || '';
+            document.getElementById('field-vol-number').value = item.volumeNumber || '';
+            document.getElementById('field-vol-total').value = item.totalVolumes || '';
+            document.getElementById('field-synopsis').value = item.synopsis || '';
+            document.getElementById('field-notes').value = item.notes || '';
+
+            window.previewCoverUrl(item.coverUrl);
+            document.getElementById('item-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeItemModal = function() {
+            document.getElementById('item-modal').classList.add('hidden');
+        };
+
+        window.updateUnitLabels = function() {
+            const catKey = document.getElementById('field-category').value;
+            const meta = CATEGORY_META[catKey] || CATEGORY_META.manga;
+            document.getElementById('label-current').textContent = `${meta.unit} Actual`;
+            document.getElementById('label-total').textContent = `Total ${meta.unit}`;
+            document.getElementById('label-author').textContent = meta.authorLabel;
+
+            const statusSelect = document.getElementById('field-status');
+            if (statusSelect && statusSelect.options.length > 0) {
+                statusSelect.options[0].textContent = meta.isReading ? 'Leyendo' : 'Viendo';
+            }
+        };
+
+        window.previewCoverUrl = function(url) {
+            const img = document.getElementById('cover-preview');
+            if (url && url.trim() !== '') {
+                img.src = url.trim();
+                img.onerror = () => {
+                    img.src = 'https://placehold.co/300x450/18181b/52525b?text=Enlace+Roto';
+                };
+            } else {
+                img.src = 'https://placehold.co/300x450/18181b/52525b?text=Sin+Portada';
+            }
+        };
+
+        window.handleCoverFileUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 360;
+                    const scale = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    document.getElementById('field-cover').value = compressedDataUrl;
+                    document.getElementById('cover-preview').src = compressedDataUrl;
+                    showToast('Portada cargada y optimizada', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.openDetailModal = function(id) {
+            clearAllAlerts();
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            const cat = CATEGORY_META[item.category] || CATEGORY_META.manga;
+            const statusLabel = getStatusLabel(item.status, item.category);
+            const fallbackImg = `https://placehold.co/300x450/18181b/71717a?text=${encodeURIComponent(item.title.slice(0, 18))}`;
+            const cover = item.coverUrl || fallbackImg;
+
+            let relatedBooksHtml = '';
+            if (item.sagaName) {
+                const siblings = items
+                    .filter(other => other.sagaName && other.sagaName.toLowerCase() === item.sagaName.toLowerCase())
+                    .sort((a, b) => (a.volumeNumber || 0) - (b.volumeNumber || 0));
+
+                if (siblings.length > 0) {
+                    relatedBooksHtml = `
+                        <div class="p-3.5 rounded-2xl bg-brand-950/30 border border-brand-500/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-brand-300 flex items-center gap-1.5">
+                                    <i data-lucide="layers" class="w-4 h-4"></i>
+                                    ${escapeHTML(item.sagaName)} ${item.sagaType ? `(${escapeHTML(item.sagaType)})` : ''}
+                                </span>
+                                <span class="text-[11px] text-zinc-400">
+                                    ${siblings.length}${item.totalVolumes ? ` de ${item.totalVolumes}` : ''} registrados
+                                </span>
+                            </div>
+                            <div class="space-y-1.5">
+                                ${siblings.map(sib => `
+                                    <div onclick="window.openDetailModal('${sib.id}')" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-xs cursor-pointer transition-colors ${sib.id === item.id ? 'bg-brand-600/25 border border-brand-500/40 text-white font-semibold' : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300'}">
+                                        <span class="truncate">
+                                            ${sib.volumeNumber ? `<strong class="text-brand-400">#${sib.volumeNumber}</strong> · ` : ''}${escapeHTML(sib.title)}
+                                        </span>
+                                        <span class="text-[10px] text-zinc-400 shrink-0 ml-2">${getStatusLabel(sib.status, sib.category)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            const genresList = Array.isArray(item.genres) ? item.genres : [];
+
+            const html = `
+                <div class="relative">
+                    <div class="h-32 bg-gradient-to-r from-brand-900/50 via-purple-900/40 to-zinc-900"></div>
+                    <button onclick="window.closeDetailModal()" class="absolute top-4 right-4 p-2 rounded-xl bg-black/50 text-zinc-300 hover:text-white backdrop-blur-md">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                    <div class="px-6 pb-6 -mt-16 flex flex-col sm:flex-row gap-5">
+                        <img src="${cover}" onerror="this.src='${fallbackImg}'" class="w-32 h-48 rounded-2xl object-cover border-4 border-zinc-900 shadow-xl shrink-0 mx-auto sm:mx-0 bg-zinc-950">
+                        <div class="flex-1 pt-2 sm:pt-16 text-center sm:text-left">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${cat.color}">${cat.label}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-300">${statusLabel}</span>
+                                ${item.rating > 0 ? `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400">★ ${item.rating}/10</span>` : ''}
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-white">${escapeHTML(item.title)}</h2>
+                            ${item.author ? `<p class="text-xs text-zinc-300 mt-1 flex items-center justify-center sm:justify-start gap-1.5"><i data-lucide="pen-tool" class="w-3.5 h-3.5 text-brand-400"></i> ${escapeHTML(item.author)}</p>` : ''}
+                            <p class="text-xs text-zinc-400 mt-1">
+                                Progreso: <strong class="text-zinc-200">${item.currentProgress || 0}</strong> de <strong class="text-zinc-200">${item.totalProgress || '?'}</strong> ${cat.unit}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6 space-y-4">
+                        ${genresList.length > 0 ? `
+                        <div class="flex flex-wrap gap-1.5">
+                            ${genresList.map(g => `
+                                <span onclick="window.closeDetailModal(); window.setGenreFilter('${escapeHTML(g)}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-brand-600/30 hover:text-brand-300 text-xs text-zinc-300 cursor-pointer transition-colors">
+                                    #${escapeHTML(g)}
+                                </span>
+                            `).join('')}
+                        </div>` : ''}
+
+                        ${relatedBooksHtml}
+
+                        <div>
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Sinopsis</h4>
+                            <p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-line bg-zinc-950/60 p-3.5 rounded-2xl border border-zinc-800/80">
+                                ${item.synopsis ? escapeHTML(item.synopsis) : '<span class="text-zinc-500 italic">No has añadido una sinopsis para esta obra.</span>'}
+                            </p>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Notas Personales / Marcador</h4>
+                            <p class="text-sm text-brand-200 leading-relaxed whitespace-pre-line bg-brand-950/20 p-3.5 rounded-2xl border border-brand-500/20">
+                                ${item.notes ? escapeHTML(item.notes) : '<span class="text-zinc-500 italic">Sin notas guardadas.</span>'}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                            <button onclick="window.confirmDelete('${item.id}', '${escapeHTML(item.title).replace(/'/g, "\\'")}', event)" class="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> Eliminar
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="window.incrementProgress('${item.id}', event); window.closeDetailModal();" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors">
+                                    +1 ${cat.unit}
+                                </button>
+                                <button onclick="window.closeDetailModal(); window.openEditModal('${item.id}');" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar Obra
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('detail-content').innerHTML = html;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeDetailModal = function() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        };
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
-<!-- ... existing code ... -->
+
         // Notificación Toast Flotante Temporal (reemplaza alertas anteriores al haber nuevo evento)
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
-            // Limpiar alertas anteriores para que cada nuevo evento/request muestre solo el estado actual
             container.innerHTML = '';
 
             const toast = document.createElement('div');
