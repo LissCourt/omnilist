@@ -35,7 +35,14 @@ export function getItemModalTemplate() {
                     <!-- Campos Principales -->
                     <div class="sm:col-span-2 space-y-3.5">
                         <div>
-                            <label class="block text-xs font-medium text-zinc-400 mb-1">Título de la obra *</label>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label class="block text-xs font-medium text-zinc-400">Título de la obra *</label>
+                                <button type="button" id="lookup-metadata-btn" onclick="window.lookupItemMetadata()"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/35 border border-brand-500/30 text-brand-300 text-[11px] font-semibold transition-colors">
+                                    <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                    <span>Buscar ficha</span>
+                                </button>
+                            </div>
                             <input type="text" id="field-title" required placeholder="Ej. Solo Leveling, El Imperio Final, Dark..."
                                 class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-brand-500">
                         </div>
