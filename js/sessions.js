@@ -11,11 +11,45 @@ import { signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth
 import { auth, db, appId, APP_VERSION, SESSION_ID_STORAGE_KEY } from './config.js';
 import { state, escapeHTML, showToast } from './state.js';
 
+const IP_CACHE_STORAGE_KEY = 'omnilist_cached_ip_v005';
+const IP_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutos de caché en sessionStorage
+
 export function getUserSessionsCollectionRef(uid) {
     return collection(db, 'artifacts', appId, 'users', uid, 'sessions');
 }
 
-export async function fetchPublicIpAddress() {
+function getCachedIpAddress() {
+    try {
+        const raw = sessionStorage.getItem(IP_CACHE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed?.ip || !parsed?.cachedAt) return null;
+        if ((Date.now() - Number(parsed.cachedAt)) > IP_CACHE_TTL_MS) {
+            sessionStorage.removeItem(IP_CACHE_STORAGE_KEY);
+            return null;
+        }
+        return String(parsed.ip).trim();
+    } catch (_) {
+        return null;
+    }
+}
+
+function setCachedIpAddress(ip) {
+    if (!ip || ip === 'IP no detectada') return;
+    try {
+        sessionStorage.setItem(IP_CACHE_STORAGE_KEY, JSON.stringify({
+            ip: String(ip).trim(),
+            cachedAt: Date.now()
+        }));
+    } catch (_) {}
+}
+
+export async function fetchPublicIpAddress(forceRefresh = false) {
+    if (!forceRefresh) {
+        const cached = getCachedIpAddress();
+        if (cached) return cached;
+    }
+
     const endpoints = [
         'https://api.ipify.org?format=json',
         'https://api64.ipify.org?format=json'
@@ -26,7 +60,9 @@ export async function fetchPublicIpAddress() {
             if (res.ok) {
                 const data = await res.json();
                 if (data && data.ip) {
-                    return String(data.ip).trim();
+                    const ip = String(data.ip).trim();
+                    setCachedIpAddress(ip);
+                    return ip;
                 }
             }
         } catch (_) {
@@ -69,18 +105,23 @@ export function parseClientEnvironment() {
     };
 }
 
-export async function registerOrUpdateIpSession(user, forceRefreshIp = false) {
-    if (!user) return;
-    state.currentSessionId = getOrCreateSessionId();
-    if (forceRefreshIp || state.currentClientIp === 'Detectando...') {
-        state.currentClientIp = await fetchPublicIpAddress();
-    }
-
-    const env = parseClientEnvironment();
+function updateIpLabels() {
     const ipLabel = document.getElementById('current-ip-label');
     if (ipLabel) ipLabel.textContent = `IP: ${state.currentClientIp}`;
     const modalIpLabel = document.getElementById('modal-current-ip');
     if (modalIpLabel) modalIpLabel.textContent = state.currentClientIp;
+}
+
+export async function registerOrUpdateIpSession(user, forceRefreshIp = false) {
+    if (!user) return;
+    state.currentSessionId = getOrCreateSessionId();
+
+    if (forceRefreshIp || state.currentClientIp === 'Detectando...') {
+        state.currentClientIp = await fetchPublicIpAddress(forceRefreshIp);
+    }
+
+    updateIpLabels();
+    const env = parseClientEnvironment();
 
     try {
         const sessionDocRef = doc(getUserSessionsCollectionRef(user.uid), state.currentSessionId);
@@ -117,11 +158,26 @@ export function watchCurrentSessionRevocation(uid, sessionId) {
     const sessionDocRef = doc(getUserSessionsCollectionRef(uid), sessionId);
     state.unsubscribeSessionWatch = onSnapshot(sessionDocRef, async (snap) => {
         if (snap.exists() && snap.data()?.active === false && state.currentUser) {
-            localStorage.removeItem(SESSION_ID_STORAGE_KEY);
+            cleanupLocalSessionState();
             await signOut(auth);
             showToast('Esta sesión fue cerrada remotamente.', 'info');
         }
     }, () => {});
+}
+
+export function cleanupLocalSessionState() {
+    if (state.unsubscribeSnapshot) {
+        state.unsubscribeSnapshot();
+        state.unsubscribeSnapshot = null;
+    }
+    if (state.unsubscribeSessionWatch) {
+        state.unsubscribeSessionWatch();
+        state.unsubscribeSessionWatch = null;
+    }
+    localStorage.removeItem(SESSION_ID_STORAGE_KEY);
+    sessionStorage.removeItem(IP_CACHE_STORAGE_KEY);
+    state.currentSessionId = null;
+    state.currentClientIp = 'Detectando...';
 }
 
 export async function refreshSessionIpNow() {

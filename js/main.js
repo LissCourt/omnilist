@@ -69,7 +69,7 @@ import {
     closeSessionsModal
 } from './modals/sessionsModal.js';
 
-// Inyectar todos los modales modulares en #modals-root oca
+// Inyectar todos los modales modulares en #modals-root
 function mountModals() {
     const modalsRoot = document.getElementById('modals-root');
     if (!modalsRoot) return;
