@@ -34,6 +34,7 @@ import {
     setSort,
     resetFilters
 } from './render.js';
+import { lookupItemMetadata } from './metadata.js';
 import {
     getItemModalTemplate,
     appendGenreTag,
@@ -78,8 +79,7 @@ function mountModals() {
         getIdentityModalTemplate(),
         getDbBackupModalTemplate(),
         getSessionsModalTemplate()
-    ].join('
-');
+    ].join('\n');
 }
 
 // Exponer funciones al ámbito global (handlers inline en HTML)
@@ -113,6 +113,8 @@ Object.assign(window, {
     handleSearch,
     setSort,
     resetFilters,
+
+    lookupItemMetadata,
 
     appendGenreTag,
     openAddModal,
